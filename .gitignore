@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+client/node_modules/
+
+# Environment files
+.env
+.env.*
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+client/dist/
+
+# Generated files
+*.pdf
+temp/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage/
+
+# Claude Code & AI Tools
+.claude/
+.claude-flow/
+.swarm/
+.mcp.json
+awesome-claude-skills/
+CLAUDE.md

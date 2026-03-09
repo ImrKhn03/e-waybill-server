@@ -1,0 +1,48 @@
+{
+  "name": "as-steel-billing",
+  "version": "1.0.0",
+  "description": "GST Billing Web Application for A.S. STEEL",
+  "main": "server/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "nodemon server/index.js",
+    "client": "npm run dev --prefix client",
+    "start": "node server/index.js",
+    "seed": "node scripts/seed.js",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage"
+  },
+  "keywords": [
+    "gst",
+    "billing",
+    "invoice",
+    "steel"
+  ],
+  "author": "A.S. STEEL",
+  "license": "ISC",
+  "dependencies": {
+    "@koa/cors": "^5.0.0",
+    "@koa/router": "^12.0.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.3.1",
+    "json2csv": "^6.0.0-alpha.2",
+    "jsonwebtoken": "^9.0.2",
+    "koa": "^2.15.0",
+    "koa-body": "^6.0.1",
+    "koa-static": "^5.0.0",
+    "mongoose": "^8.0.3",
+    "nodemailer": "^6.9.7",
+    "pdf-lib": "^1.17.1",
+    "puppeteer": "^24.35.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@vitest/ui": "^4.0.18",
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.0.2",
+    "vitest": "^4.0.18"
+  }
+}
