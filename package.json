@@ -24,6 +24,7 @@
   "author": "A.S. STEEL",
   "license": "ISC",
   "dependencies": {
+    "@getbrevo/brevo": "^4.0.1",
     "@koa/cors": "^5.0.0",
     "@koa/router": "^12.0.1",
     "bcryptjs": "^2.4.3",

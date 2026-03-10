@@ -1,270 +1,137 @@
-import { useState, useEffect } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../App';
+import toast from 'react-hot-toast';
+import { authAPI } from '../api';
 import {
-    FiHome,
-    FiFileText,
-    FiUsers,
-    FiLogOut,
-    FiPlus,
-    FiMenu,
-    FiX,
-    FiShield
+    FiGrid, FiPlus, FiFileText, FiTruck, FiUsers, FiSettings, FiLogOut,
+    FiBell, FiSearch
 } from 'react-icons/fi';
 
-const Layout = ({ children }) => {
+const Layout = () => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
-    const location = useLocation();
-    const [sidebarExpanded, setSidebarExpanded] = useState(false);
-    const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
-    // Handle window resize
-    useEffect(() => {
-        const handleResize = () => {
-            const mobile = window.innerWidth <= 768;
-            setIsMobile(mobile);
-            if (!mobile) {
-                setMobileMenuOpen(false);
-            }
-        };
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
-    // Close mobile menu on route change
-    useEffect(() => {
-        setMobileMenuOpen(false);
-    }, [location.pathname]);
-
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        try {
+            await authAPI.logout();
+        } catch (e) { /* ignore */ }
         logout();
+        toast.success('Logged out');
         navigate('/login');
     };
 
-    const toggleSidebar = () => {
-        if (isMobile) {
-            setMobileMenuOpen(!mobileMenuOpen);
-        } else {
-            setSidebarExpanded(!sidebarExpanded);
-        }
-    };
+    const initials = user?.username
+        ? user.username.slice(0, 2).toUpperCase()
+        : '??';
 
-    const sidebarWidth = isMobile ? 260 : (sidebarExpanded ? 220 : 70);
-    const showSidebar = isMobile ? mobileMenuOpen : true;
+    const roleLabel = user?.teamRole === 'teamOwner' ? 'Team Owner' : 'Member';
+    const companyName = user?.companyName || 'Optraze';
 
-    const styles = {
-        overlay: {
-            display: isMobile && mobileMenuOpen ? 'block' : 'none',
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.5)',
-            zIndex: 998
-        },
-        sidebar: {
-            width: `${sidebarWidth}px`,
-            background: 'white',
-            position: 'fixed',
-            height: '100vh',
-            left: isMobile ? (mobileMenuOpen ? 0 : -270) : 0,
-            display: 'flex',
-            flexDirection: 'column',
-            borderRight: '1px solid #e5e7eb',
-            transition: 'all 0.25s ease',
-            zIndex: 999,
-            overflow: 'hidden'
-        },
-        logoSection: {
-            padding: '16px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: (isMobile || sidebarExpanded) ? 'flex-start' : 'center',
-            gap: '12px',
-            borderBottom: '1px solid #e5e7eb',
-            height: '72px'
-        },
-        menuBtn: {
-            width: '40px',
-            height: '40px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: '#f1f5f9',
-            border: 'none',
-            borderRadius: '10px',
-            cursor: 'pointer',
-            color: '#64748b',
-            flexShrink: 0
-        },
-        logoText: {
-            fontWeight: 600,
-            fontSize: '16px',
-            color: '#1e293b',
-            whiteSpace: 'nowrap',
-            display: (isMobile || sidebarExpanded) ? 'block' : 'none'
-        },
-        nav: {
-            flex: 1,
-            padding: '16px 12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px'
-        },
-        navItem: {
-            height: '46px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '0 12px',
-            justifyContent: (isMobile || sidebarExpanded) ? 'flex-start' : 'center',
-            borderRadius: '12px',
-            color: '#64748b',
-            textDecoration: 'none',
-            transition: 'all 0.15s'
-        },
-        navItemActive: {
-            background: 'linear-gradient(135deg, #0EA5E9, #0284C7)',
-            color: 'white',
-            boxShadow: '0 4px 12px rgba(14,165,233,0.3)'
-        },
-        navIcon: {
-            width: '22px',
-            height: '22px',
-            flexShrink: 0
-        },
-        navText: {
-            fontSize: '14px',
-            fontWeight: 500,
-            whiteSpace: 'nowrap',
-            display: (isMobile || sidebarExpanded) ? 'block' : 'none'
-        },
-        footer: {
-            padding: '16px 12px',
-            borderTop: '1px solid #e5e7eb'
-        },
-        logoutBtn: {
-            height: '46px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '0 12px',
-            justifyContent: (isMobile || sidebarExpanded) ? 'flex-start' : 'center',
-            borderRadius: '12px',
-            background: '#FEE2E2',
-            color: '#DC2626',
-            border: 'none',
-            cursor: 'pointer',
-            width: '100%'
-        },
-        mainContent: {
-            marginLeft: isMobile ? 0 : (sidebarExpanded ? 220 : 70),
-            minHeight: '100vh',
-            background: '#f8fafc',
-            transition: 'margin-left 0.25s ease',
-            width: isMobile ? '100%' : `calc(100% - ${sidebarExpanded ? 220 : 70}px)`
-        },
-        mobileHeader: {
-            display: isMobile ? 'flex' : 'none',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '12px 16px',
-            background: 'white',
-            borderBottom: '1px solid #e5e7eb',
-            position: 'sticky',
-            top: 0,
-            zIndex: 100,
-            boxShadow: '0 2px 10px rgba(0,0,0,0.05)'
-        }
-    };
+    const navItems = [
+        { to: '/dashboard', icon: <FiGrid size={18} />, label: 'Dashboard' },
+        { to: '/bills/new', icon: <FiPlus size={18} />, label: 'Create Bill' },
+        { to: '/bills', icon: <FiFileText size={18} />, label: 'Bills' },
+        { to: '/vendors', icon: <FiTruck size={18} />, label: 'Vendors' },
+    ];
 
-    const NavItem = ({ to, icon: Icon, label, end }) => {
-        const isActive = end
-            ? location.pathname === to
-            : location.pathname.startsWith(to);
+    // Only show Users nav for teamOwner
+    if (user?.teamRole === 'teamOwner') {
+        navItems.push({ to: '/users', icon: <FiUsers size={18} />, label: 'Users' });
+    }
 
-        return (
-            <NavLink
-                to={to}
-                style={{
-                    ...styles.navItem,
-                    ...(isActive ? styles.navItemActive : {})
-                }}
-                title={label}
-                end={end}
-                onMouseEnter={(e) => {
-                    if (!isActive) e.currentTarget.style.background = '#f1f5f9';
-                }}
-                onMouseLeave={(e) => {
-                    if (!isActive) e.currentTarget.style.background = 'transparent';
-                }}
-            >
-                <Icon style={styles.navIcon} />
-                <span style={styles.navText}>{label}</span>
-            </NavLink>
-        );
-    };
+    const settingsItems = [
+        { to: '/account-setup', icon: <FiSettings size={18} />, label: 'Company Settings' },
+    ];
 
     return (
-        <div className="app-container">
+        <div className="app-layout">
             {/* Mobile overlay */}
-            <div style={styles.overlay} onClick={() => setMobileMenuOpen(false)} />
+            {sidebarOpen && (
+                <div
+                    style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 99 }}
+                    onClick={() => setSidebarOpen(false)}
+                />
+            )}
 
             {/* Sidebar */}
-            <aside style={styles.sidebar}>
-                {/* Logo/Menu toggle */}
-                <div style={styles.logoSection}>
-                    <button style={styles.menuBtn} onClick={toggleSidebar}>
-                        {isMobile && mobileMenuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
-                    </button>
-                    <span style={styles.logoText}>A.S. STEEL</span>
+            <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+                <div className="sidebar-brand">
+                    <div className="sidebar-brand-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+                        </svg>
+                    </div>
+                    <div className="sidebar-brand-text">
+                        <div className="sidebar-brand-name">{companyName}</div>
+                        <div className="sidebar-brand-sub">Powered by Optraze</div>
+                    </div>
                 </div>
 
-                {/* Navigation */}
-                <nav style={styles.nav}>
-                    <NavItem to="/" icon={FiHome} label="Dashboard" end />
-                    <NavItem to="/bills/new" icon={FiPlus} label="Create Bill" />
-                    <NavItem to="/bills" icon={FiFileText} label="Bills" end />
-                    <NavItem to="/vendors" icon={FiUsers} label="Vendors" />
-                    {user?.role === 'admin' && (
-                        <NavItem to="/users" icon={FiShield} label="Users" />
-                    )}
+                <nav className="sidebar-nav">
+                    <div className="sidebar-section-title">Main Menu</div>
+                    {navItems.map((item) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
+                            onClick={() => setSidebarOpen(false)}
+                            end={item.to === '/dashboard'}
+                        >
+                            <span className="nav-icon">{item.icon}</span>
+                            {item.label}
+                        </NavLink>
+                    ))}
+
+                    <div className="sidebar-section-title">Settings</div>
+                    {settingsItems.map((item) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
+                            onClick={() => setSidebarOpen(false)}
+                        >
+                            <span className="nav-icon">{item.icon}</span>
+                            {item.label}
+                        </NavLink>
+                    ))}
                 </nav>
 
-                {/* Logout */}
-                <div style={styles.footer}>
-                    <button onClick={handleLogout} style={styles.logoutBtn} title="Logout">
-                        <FiLogOut style={styles.navIcon} />
-                        <span style={styles.navText}>Logout</span>
+                <div className="sidebar-footer">
+                    <div className="sidebar-footer-user">
+                        <div className="sidebar-avatar">{initials}</div>
+                        <div className="sidebar-footer-info">
+                            <div className="sidebar-footer-name">{user?.username}</div>
+                            <div className="sidebar-footer-role">{roleLabel}</div>
+                        </div>
+                    </div>
+                    <button className="sidebar-logout-btn" onClick={handleLogout} title="Logout">
+                        <FiLogOut size={16} />
                     </button>
                 </div>
             </aside>
 
             {/* Main Content */}
-            <main style={styles.mainContent}>
-                {/* Mobile header */}
-                <div style={styles.mobileHeader}>
-                    <button style={styles.menuBtn} onClick={toggleSidebar}>
-                        <FiMenu size={22} />
-                    </button>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{
-                            width: '32px',
-                            height: '32px',
-                            background: 'linear-gradient(135deg, #0EA5E9, #0284C7)',
-                            borderRadius: '8px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'white',
-                            fontWeight: 700,
-                            fontSize: '10px'
-                        }}>ASS</div>
-                        <span style={{ fontWeight: 600, color: '#1e293b', fontSize: '16px' }}>A.S. STEEL</span>
+            <div className="main-content">
+                <header className="topbar">
+                    <div className="topbar-left">
+                        <button className="mobile-menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)}>
+                            ☰
+                        </button>
                     </div>
-                </div>
-                {children}
-            </main>
+                    <div className="topbar-right">
+                        <button className="topbar-icon-btn" title="Notifications"><FiBell size={18} /></button>
+                        <div className="topbar-avatar" onClick={handleLogout} title="Logout">
+                            {initials}
+                        </div>
+                    </div>
+                </header>
+
+                <main className="page-content">
+                    <Outlet />
+                </main>
+            </div>
         </div>
     );
 };

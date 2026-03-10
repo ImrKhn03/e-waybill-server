@@ -1,9 +1,9 @@
 import User from '../models/User.js';
 import AuditLog from '../models/AuditLog.js';
 
-// Get all users (admin only)
+// Get all users in the team (teamOwner only)
 export const getUsers = async (ctx) => {
-    const users = await User.find()
+    const users = await User.find({ team: ctx.state.team })
         .select('-password')
         .sort({ createdAt: -1 });
 
@@ -13,11 +13,11 @@ export const getUsers = async (ctx) => {
     };
 };
 
-// Get user by ID (admin only)
+// Get user by ID (team scoped)
 export const getUserById = async (ctx) => {
     const { id } = ctx.params;
 
-    const user = await User.findById(id).select('-password');
+    const user = await User.findOne({ _id: id, team: ctx.state.team }).select('-password');
 
     if (!user) {
         ctx.status = 404;
@@ -31,26 +31,22 @@ export const getUserById = async (ctx) => {
     };
 };
 
-// Create new user (admin only)
+// Create (invite) new user to team (teamOwner only)
 export const createUser = async (ctx) => {
-    const { username, email, password, role } = ctx.request.body;
-    const adminId = ctx.state.user._id;
+    const { username, email, password, teamRole } = ctx.request.body;
+    const ownerId = ctx.state.user._id;
 
-    // Validate input
     if (!username || !email || !password) {
         ctx.status = 400;
         ctx.body = { success: false, message: 'Username, email and password are required' };
         return;
     }
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-        $or: [{ username: username.toLowerCase() }, { email: email.toLowerCase() }]
-    });
-
+    // Check if email already exists globally
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
         ctx.status = 400;
-        ctx.body = { success: false, message: 'Username or email already exists' };
+        ctx.body = { success: false, message: 'An account with this email already exists' };
         return;
     }
 
@@ -58,40 +54,43 @@ export const createUser = async (ctx) => {
         username,
         email,
         password,
-        role: role || 'staff',
+        teamRole: teamRole || 'member',
+        team: ctx.state.team,
+        emailVerified: true,  // Invited users are pre-verified
+        isApproved: true,     // Invited users are pre-approved
         isActive: true
     });
 
     // Audit log
     await AuditLog.create({
-        userId: adminId,
+        userId: ownerId,
         action: 'CREATE',
         entityType: 'User',
         entityId: user._id,
-        description: `Created user: ${user.username} with role: ${user.role}`
+        description: `Invited user: ${user.username} with role: ${user.teamRole}`
     });
 
     ctx.status = 201;
     ctx.body = {
         success: true,
-        message: 'User created successfully',
+        message: 'User invited successfully',
         data: {
             _id: user._id,
             username: user.username,
             email: user.email,
-            role: user.role,
+            teamRole: user.teamRole,
             isActive: user.isActive
         }
     };
 };
 
-// Update user (admin only)
+// Update user (teamOwner only, team scoped)
 export const updateUser = async (ctx) => {
     const { id } = ctx.params;
-    const { username, email, role, isActive, password } = ctx.request.body;
-    const adminId = ctx.state.user._id;
+    const { username, email, teamRole, isActive, password } = ctx.request.body;
+    const ownerId = ctx.state.user._id;
 
-    const user = await User.findById(id);
+    const user = await User.findOne({ _id: id, team: ctx.state.team });
 
     if (!user) {
         ctx.status = 404;
@@ -99,17 +98,16 @@ export const updateUser = async (ctx) => {
         return;
     }
 
-    // Prevent self-demotion from admin
-    if (id === adminId.toString() && role && role !== 'admin') {
+    // Prevent owner from changing own role
+    if (id === ownerId.toString() && teamRole && teamRole !== 'teamOwner') {
         ctx.status = 400;
-        ctx.body = { success: false, message: 'Cannot change your own admin role' };
+        ctx.body = { success: false, message: 'Cannot change your own team owner role' };
         return;
     }
 
-    // Update fields
     if (username) user.username = username;
     if (email) user.email = email;
-    if (role) user.role = role;
+    if (teamRole) user.teamRole = teamRole;
     if (typeof isActive === 'boolean') user.isActive = isActive;
     if (password) user.password = password;
 
@@ -117,7 +115,7 @@ export const updateUser = async (ctx) => {
 
     // Audit log
     await AuditLog.create({
-        userId: adminId,
+        userId: ownerId,
         action: 'UPDATE',
         entityType: 'User',
         entityId: user._id,
@@ -131,25 +129,25 @@ export const updateUser = async (ctx) => {
             _id: user._id,
             username: user.username,
             email: user.email,
-            role: user.role,
+            teamRole: user.teamRole,
             isActive: user.isActive
         }
     };
 };
 
-// Delete user (admin only)
+// Delete user (teamOwner only, team scoped)
 export const deleteUser = async (ctx) => {
     const { id } = ctx.params;
-    const adminId = ctx.state.user._id;
+    const ownerId = ctx.state.user._id;
 
     // Prevent self-deletion
-    if (id === adminId.toString()) {
+    if (id === ownerId.toString()) {
         ctx.status = 400;
         ctx.body = { success: false, message: 'Cannot delete your own account' };
         return;
     }
 
-    const user = await User.findById(id);
+    const user = await User.findOne({ _id: id, team: ctx.state.team });
 
     if (!user) {
         ctx.status = 404;
@@ -162,7 +160,7 @@ export const deleteUser = async (ctx) => {
 
     // Audit log
     await AuditLog.create({
-        userId: adminId,
+        userId: ownerId,
         action: 'DELETE',
         entityType: 'User',
         entityId: id,

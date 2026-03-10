@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { userAPI } from '../api';
 import toast from 'react-hot-toast';
-import { FiPlus, FiEdit2, FiTrash2, FiX, FiUser, FiShield, FiCheck } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiX, FiUser, FiShield, FiCheck, FiSearch } from 'react-icons/fi';
 
 const Users = () => {
     const [users, setUsers] = useState([]);
@@ -12,7 +12,7 @@ const Users = () => {
         username: '',
         email: '',
         password: '',
-        role: 'staff',
+        teamRole: 'member',
         isActive: true
     });
 
@@ -62,7 +62,7 @@ const Users = () => {
             username: user.username,
             email: user.email,
             password: '',
-            role: user.role,
+            teamRole: user.teamRole,
             isActive: user.isActive
         });
         setShowModal(true);
@@ -81,7 +81,7 @@ const Users = () => {
 
     const resetForm = () => {
         setEditingUser(null);
-        setFormData({ username: '', email: '', password: '', role: 'staff', isActive: true });
+        setFormData({ username: '', email: '', password: '', teamRole: 'member', isActive: true });
     };
 
     const openNewUserModal = () => {
@@ -125,8 +125,8 @@ const Users = () => {
             display: 'inline-flex', alignItems: 'center', gap: '4px',
             padding: '4px 10px', borderRadius: '99px', fontSize: '12px', fontWeight: '500'
         },
-        badgeAdmin: { background: '#DBEAFE', color: '#1D4ED8' },
-        badgeStaff: { background: '#F3F4F6', color: '#6B7280' },
+        badgeOwner: { background: '#EEF2FF', color: '#5B4ED8' },
+        badgeMember: { background: '#F3F4F6', color: '#6B7280' },
         badgeActive: { background: '#DCFCE7', color: '#16A34A' },
         badgeInactive: { background: '#FEE2E2', color: '#DC2626' },
         actionBtn: {
@@ -178,12 +178,21 @@ const Users = () => {
         <div style={styles.container}>
             <div style={styles.header}>
                 <h1 style={styles.title}>
-                    <FiShield style={{ marginRight: '8px', verticalAlign: 'middle' }} />
                     User Management
                 </h1>
-                <button style={{ ...styles.btn, ...styles.btnPrimary }} onClick={openNewUserModal}>
-                    <FiPlus size={16} /> Add User
-                </button>
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                    <div style={{ position: 'relative' }}>
+                        <FiSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                        <input
+                            type="text"
+                            placeholder="Search users..."
+                            style={{ padding: '8px 14px 8px 36px', fontSize: '14px', border: '1px solid #e2e8f0', borderRadius: '8px', width: '200px' }}
+                        />
+                    </div>
+                    <button style={{ ...styles.btn, ...styles.btnPrimary }} onClick={openNewUserModal}>
+                        <FiPlus size={16} /> Add User
+                    </button>
+                </div>
             </div>
 
             <div style={styles.card}>
@@ -216,10 +225,10 @@ const Users = () => {
                                 <td style={styles.td}>
                                     <span style={{
                                         ...styles.badge,
-                                        ...(user.role === 'admin' ? styles.badgeAdmin : styles.badgeStaff)
+                                        ...(user.teamRole === 'teamOwner' ? styles.badgeOwner : styles.badgeMember)
                                     }}>
-                                        {user.role === 'admin' && <FiShield size={12} />}
-                                        {user.role}
+                                        {user.teamRole === 'teamOwner' && <FiShield size={12} />}
+                                        {user.teamRole === 'teamOwner' ? 'Owner' : 'Member'}
                                     </span>
                                 </td>
                                 <td style={styles.td}>
@@ -299,11 +308,11 @@ const Users = () => {
                                 <label style={styles.label}>Role *</label>
                                 <select
                                     style={styles.select}
-                                    value={formData.role}
-                                    onChange={e => setFormData({ ...formData, role: e.target.value })}
+                                    value={formData.teamRole}
+                                    onChange={e => setFormData({ ...formData, teamRole: e.target.value })}
                                 >
-                                    <option value="staff">Staff</option>
-                                    <option value="admin">Admin</option>
+                                    <option value="member">Member</option>
+                                    <option value="teamOwner">Team Owner</option>
                                 </select>
                             </div>
                             <div style={styles.formGroup}>

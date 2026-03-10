@@ -24,7 +24,14 @@ export const authenticate = async (ctx, next) => {
             return;
         }
 
+        if (!user.isApproved) {
+            ctx.status = 403;
+            ctx.body = { success: false, message: 'Account not yet approved.' };
+            return;
+        }
+
         ctx.state.user = user;
+        ctx.state.team = user.team;
         await next();
     } catch (error) {
         if (error.name === 'JsonWebTokenError') {
@@ -41,7 +48,11 @@ export const authenticate = async (ctx, next) => {
     }
 };
 
-export const authorize = (...roles) => {
+/**
+ * Role-based ACL middleware for team roles.
+ * Usage: requireRole('teamOwner') or requireRole('teamOwner', 'member')
+ */
+export const requireRole = (...allowedRoles) => {
     return async (ctx, next) => {
         if (!ctx.state.user) {
             ctx.status = 401;
@@ -49,7 +60,7 @@ export const authorize = (...roles) => {
             return;
         }
 
-        if (!roles.includes(ctx.state.user.role)) {
+        if (!allowedRoles.includes(ctx.state.user.teamRole)) {
             ctx.status = 403;
             ctx.body = { success: false, message: 'Access denied. Insufficient permissions.' };
             return;
@@ -58,3 +69,11 @@ export const authorize = (...roles) => {
         await next();
     };
 };
+
+/**
+ * Shorthand: only team owners can access
+ */
+export const requireTeamOwner = requireRole('teamOwner');
+
+// Legacy alias for backward compatibility
+export const authorize = (...roles) => requireRole(...roles);

@@ -1,11 +1,13 @@
 import HSNCode from '../models/HSNCode.js';
 
-// Get all HSN codes (with search)
+// Get all HSN codes (with search) — team scoped
 export const getHSNCodes = async (ctx) => {
     const { search, limit = 50 } = ctx.query;
 
     const query = { isActive: true };
 
+    // HSN codes can be global or team-scoped
+    // For now, keep them global (shared across teams)
     if (search) {
         query.$or = [
             { code: { $regex: search, $options: 'i' } },

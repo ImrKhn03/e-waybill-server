@@ -221,7 +221,7 @@ const Dashboard = () => {
         return (
             <>
                 <div style={styles.topbar}>
-                    <h1 style={styles.title}>Dashboard</h1>
+                    <h1 style={styles.title}>Overview</h1>
                 </div>
                 <div style={{ padding: '60px', textAlign: 'center' }}>
                     <div className="loading-spinner" style={{ margin: '0 auto' }}></div>
@@ -237,8 +237,8 @@ const Dashboard = () => {
             {/* Top Bar */}
             <div style={styles.topbar}>
                 <div>
-                    <h1 style={styles.title}>Dashboard</h1>
-                    <p style={{ fontSize: '13px', color: '#64748b', marginTop: '2px' }}>Welcome back! Here's your business overview.</p>
+                    <h1 style={styles.title}>Overview</h1>
+                    <p style={{ fontSize: '13px', color: '#64748b', marginTop: '2px' }}>Welcome back, admin.</p>
                 </div>
                 <Link to="/bills/new" style={styles.btn}>
                     <FiPlus size={18} /> Create Bill
@@ -293,7 +293,7 @@ const Dashboard = () => {
                 <div style={styles.card}>
                     <div style={styles.cardHeader}>
                         <div style={styles.cardTitle}>
-                            <FiActivity size={18} color="#0EA5E9" /> Tax Collection (Financial Year)
+                            <FiActivity size={18} color="#0EA5E9" /> Tax Collection Overview
                         </div>
                     </div>
                     <div style={styles.taxGrid}>

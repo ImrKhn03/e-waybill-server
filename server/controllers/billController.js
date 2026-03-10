@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Bill from '../models/Bill.js';
 import Vendor from '../models/Vendor.js';
+import Company from '../models/Company.js';
 import AuditLog from '../models/AuditLog.js';
 import { generateBillNumber, getFinancialYear } from '../services/billNumberService.js';
 import numberToWords from '../services/numberToWords.js';
@@ -22,7 +23,7 @@ export const getBills = async (ctx) => {
         maxAmount
     } = ctx.query;
 
-    const query = {};
+    const query = { team: ctx.state.team };
 
     if (search) {
         query.$or = [
@@ -80,7 +81,7 @@ export const getBills = async (ctx) => {
 export const getBillById = async (ctx) => {
     const { id } = ctx.params;
 
-    const bill = await Bill.findById(id)
+    const bill = await Bill.findOne({ _id: id, team: ctx.state.team })
         .populate('vendor')
         .populate('createdBy', 'username');
 
@@ -150,9 +151,12 @@ export const createBill = async (ctx) => {
     }
 
     billData.subtotal = subtotal;
+    billData.team = ctx.state.team;
 
-    // Calculate taxes
-    const isInterState = billData.vendorDetails?.stateCode !== config.company.stateCode;
+    // Calculate taxes — get company state code from DB
+    const company = await Company.findOne({ team: ctx.state.team });
+    const companyStateCode = company?.stateCode || '';
+    const isInterState = billData.vendorDetails?.stateCode !== companyStateCode;
 
     if (isInterState) {
         billData.sgstPercent = 0;
@@ -201,7 +205,7 @@ export const createBill = async (ctx) => {
             config.ewayBill.autoGenerate &&
             bill[0].grandTotal >= config.ewayBill.minAmount) {
             try {
-                const ewayBillResult = await ewayBillService.generateEwayBill(bill[0]);
+                const ewayBillResult = await ewayBillService.generateEwayBill(bill[0], company);
 
                 bill[0].ewayBillNo = ewayBillResult.ewayBillNo;
                 bill[0].ewayBillDate = new Date(ewayBillResult.ewayBillDate);
@@ -264,7 +268,7 @@ export const updateBill = async (ctx) => {
     const updateData = ctx.request.body;
     const userId = ctx.state.user._id;
 
-    const bill = await Bill.findById(id);
+    const bill = await Bill.findOne({ _id: id, team: ctx.state.team });
 
     if (!bill) {
         ctx.status = 404;
@@ -299,7 +303,9 @@ export const updateBill = async (ctx) => {
         updateData.subtotal = subtotal;
 
         // Recalculate taxes
-        const isInterState = (updateData.vendorDetails?.stateCode || bill.vendorDetails.stateCode) !== config.company.stateCode;
+        const companyForUpdate = await Company.findOne({ team: ctx.state.team });
+        const companyStateCodeForUpdate = companyForUpdate?.stateCode || '';
+        const isInterState = (updateData.vendorDetails?.stateCode || bill.vendorDetails.stateCode) !== companyStateCodeForUpdate;
 
         if (isInterState) {
             updateData.sgstPercent = 0;
@@ -350,7 +356,7 @@ export const cancelBill = async (ctx) => {
     const { reason } = ctx.request.body;
     const userId = ctx.state.user._id;
 
-    const bill = await Bill.findById(id);
+    const bill = await Bill.findOne({ _id: id, team: ctx.state.team });
 
     if (!bill) {
         ctx.status = 404;
@@ -412,7 +418,7 @@ export const deleteBill = async (ctx) => {
     const { id } = ctx.params;
     const userId = ctx.state.user._id;
 
-    const bill = await Bill.findById(id);
+    const bill = await Bill.findOne({ _id: id, team: ctx.state.team });
 
     if (!bill) {
         ctx.status = 404;
@@ -460,17 +466,17 @@ export const getDashboardSummary = async (ctx) => {
     ] = await Promise.all([
         // Today's sales
         Bill.aggregate([
-            { $match: { billDate: { $gte: today }, status: { $ne: 'cancelled' } } },
+            { $match: { team: ctx.state.team, billDate: { $gte: today }, status: { $ne: 'cancelled' } } },
             { $group: { _id: null, total: { $sum: '$grandTotal' }, count: { $sum: 1 } } }
         ]),
         // Month sales
         Bill.aggregate([
-            { $match: { billDate: { $gte: startOfMonth }, status: { $ne: 'cancelled' } } },
+            { $match: { team: ctx.state.team, billDate: { $gte: startOfMonth }, status: { $ne: 'cancelled' } } },
             { $group: { _id: null, total: { $sum: '$grandTotal' }, count: { $sum: 1 } } }
         ]),
         // Financial year sales
         Bill.aggregate([
-            { $match: { billDate: { $gte: fyStart }, status: { $ne: 'cancelled' } } },
+            { $match: { team: ctx.state.team, billDate: { $gte: fyStart }, status: { $ne: 'cancelled' } } },
             {
                 $group: {
                     _id: null,
@@ -483,9 +489,9 @@ export const getDashboardSummary = async (ctx) => {
             }
         ]),
         // Total bills count
-        Bill.countDocuments({ status: { $ne: 'cancelled' } }),
+        Bill.countDocuments({ team: ctx.state.team, status: { $ne: 'cancelled' } }),
         // Recent bills
-        Bill.find({ status: { $ne: 'cancelled' } })
+        Bill.find({ team: ctx.state.team, status: { $ne: 'cancelled' } })
             .sort({ createdAt: -1 })
             .limit(5)
             .select('billNumber billDate vendorDetails.companyName grandTotal status')

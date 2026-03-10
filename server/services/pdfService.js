@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer';
 import fs from 'fs';
-import config from '../config/index.js';
+
 
 const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-IN', {
@@ -19,7 +19,7 @@ const formatDate = (date) => {
     });
 };
 
-const generateInvoiceHTML = (bill, copyType = 'Original') => {
+const generateInvoiceHTML = (bill, company, copyType = 'Original') => {
     const itemRows = bill.items.map(item => `
         <tr>
             <td class="center">${item.sno}</td>
@@ -267,13 +267,13 @@ const generateInvoiceHTML = (bill, copyType = 'Original') => {
         <!-- Header -->
         <div class="header">
             <div class="title">Tax Invoice</div>
-            <div class="company">A.S. STEEL</div>
-            <div class="address">${config.company.address}</div>
+            <div class="company">${company?.name || 'Company Name'}</div>
+            <div class="address">${company?.address || ''}</div>
             <div class="gstin-row">
                 <strong>State:</strong> Goa &nbsp;|&nbsp; 
-                <strong>Code:</strong> ${config.company.stateCode} &nbsp;|&nbsp; 
-                <strong>GSTIN:</strong> ${config.company.gstin} &nbsp;|&nbsp; 
-                <strong>Mob:</strong> ${config.company.phone}
+                <strong>Code:</strong> ${company?.stateCode || ''} &nbsp;|&nbsp; 
+                <strong>GSTIN:</strong> ${company?.gstin || ''} &nbsp;|&nbsp; 
+                <strong>Mob:</strong> ${company?.phone || ''}
             </div>
         </div>
         
@@ -427,7 +427,7 @@ const generateInvoiceHTML = (bill, copyType = 'Original') => {
                 We declare that this invoice shows the actual price of goods described and that all particulars are true and correct.
             </div>
             <div class="decl-right">
-                <div class="company-name">For A.S. STEEL</div>
+                <div class="company-name">For ${company?.name || 'Company'}</div>
                 <div class="sig">Authorised Signatory</div>
             </div>
         </div>
@@ -439,13 +439,13 @@ const generateInvoiceHTML = (bill, copyType = 'Original') => {
 </html>`;
 };
 
-export const generateBillPDF = async (bill, copyType = 'Original') => {
+export const generateBillPDF = async (bill, company, copyType = 'Original') => {
     let browser = null;
 
     try {
         console.log('Generating PDF for:', bill.billNumber, '- Copy:', copyType);
 
-        const html = generateInvoiceHTML(bill, copyType);
+        const html = generateInvoiceHTML(bill, company, copyType);
 
         // Check for Puppeteer executable path (Docker sets this via env var)
         let executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;

@@ -1,11 +1,11 @@
 import Vendor from '../models/Vendor.js';
 import AuditLog from '../models/AuditLog.js';
 
-// Get all vendors (with search and pagination)
+// Get all vendors (with search and pagination) — team scoped
 export const getVendors = async (ctx) => {
     const { page = 1, limit = 20, search, active } = ctx.query;
 
-    const query = {};
+    const query = { team: ctx.state.team };
 
     if (search) {
         query.$or = [
@@ -40,11 +40,11 @@ export const getVendors = async (ctx) => {
     };
 };
 
-// Get vendor by ID
+// Get vendor by ID — team scoped
 export const getVendorById = async (ctx) => {
     const { id } = ctx.params;
 
-    const vendor = await Vendor.findById(id);
+    const vendor = await Vendor.findOne({ _id: id, team: ctx.state.team });
 
     if (!vendor) {
         ctx.status = 404;
@@ -58,11 +58,11 @@ export const getVendorById = async (ctx) => {
     };
 };
 
-// Get vendor by GSTIN
+// Get vendor by GSTIN — team scoped
 export const getVendorByGstin = async (ctx) => {
     const { gstin } = ctx.params;
 
-    const vendor = await Vendor.findOne({ gstin: gstin.toUpperCase() });
+    const vendor = await Vendor.findOne({ gstin: gstin.toUpperCase(), team: ctx.state.team });
 
     if (!vendor) {
         ctx.status = 404;
@@ -76,12 +76,13 @@ export const getVendorByGstin = async (ctx) => {
     };
 };
 
-// Create vendor
+// Create vendor — team scoped
 export const createVendor = async (ctx) => {
     const vendorData = ctx.request.body;
+    vendorData.team = ctx.state.team;
 
-    // Check if GSTIN already exists
-    const existing = await Vendor.findOne({ gstin: vendorData.gstin?.toUpperCase() });
+    // Check if GSTIN already exists in this team
+    const existing = await Vendor.findOne({ gstin: vendorData.gstin?.toUpperCase(), team: ctx.state.team });
     if (existing) {
         ctx.status = 400;
         ctx.body = { success: false, message: 'Vendor with this GSTIN already exists' };
@@ -108,12 +109,12 @@ export const createVendor = async (ctx) => {
     };
 };
 
-// Update vendor
+// Update vendor — team scoped
 export const updateVendor = async (ctx) => {
     const { id } = ctx.params;
     const updateData = ctx.request.body;
 
-    const vendor = await Vendor.findById(id);
+    const vendor = await Vendor.findOne({ _id: id, team: ctx.state.team });
 
     if (!vendor) {
         ctx.status = 404;
@@ -144,11 +145,11 @@ export const updateVendor = async (ctx) => {
     };
 };
 
-// Delete vendor (soft delete)
+// Delete vendor (soft delete) — team scoped
 export const deleteVendor = async (ctx) => {
     const { id } = ctx.params;
 
-    const vendor = await Vendor.findById(id);
+    const vendor = await Vendor.findOne({ _id: id, team: ctx.state.team });
 
     if (!vendor) {
         ctx.status = 404;

@@ -320,8 +320,8 @@ const Vendors = () => {
             {/* Top Bar */}
             <div style={styles.topbar}>
                 <div>
-                    <h1 style={styles.title}>Vendors / Customers</h1>
-                    <p style={styles.subtitle}>Manage your customer database</p>
+                    <h1 style={styles.title}>Vendors</h1>
+                    <p style={styles.subtitle}>Manage your vendor database</p>
                 </div>
                 <button style={{ ...styles.btn, ...styles.btnPrimary }} onClick={openAddModal}>
                     <FiPlus size={18} /> Add Vendor
@@ -342,8 +342,8 @@ const Vendors = () => {
                                 onChange={(e) => setSearch(e.target.value)}
                             />
                         </div>
-                        <button type="submit" style={{ ...styles.btn, ...styles.btnPrimary }}>
-                            <FiSearch size={16} /> Search
+                        <button type="submit" style={{ ...styles.btn, ...styles.btnSecondary }}>
+                            <FiSearch size={16} /> Filter
                         </button>
                     </form>
                 </div>

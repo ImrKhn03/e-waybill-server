@@ -1,15 +1,18 @@
 import mongoose from 'mongoose';
 
 const vendorSchema = new mongoose.Schema({
+    team: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Team',
+        required: true
+    },
     gstin: {
         type: String,
         required: [true, 'GSTIN is required'],
-        unique: true,
         trim: true,
         uppercase: true,
         validate: {
             validator: function (v) {
-                // GSTIN format: 15 alphanumeric characters
                 return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(v);
             },
             message: props => `${props.value} is not a valid GSTIN format!`
@@ -68,7 +71,8 @@ const vendorSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// Index for searching
+// Compound unique: gstin per team
+vendorSchema.index({ gstin: 1, team: 1 }, { unique: true });
 vendorSchema.index({ companyName: 'text', gstin: 'text' });
 
 const Vendor = mongoose.model('Vendor', vendorSchema);

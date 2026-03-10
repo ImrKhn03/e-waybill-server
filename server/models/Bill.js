@@ -38,10 +38,14 @@ const billItemSchema = new mongoose.Schema({
 
 // Main Bill Schema
 const billSchema = new mongoose.Schema({
+    team: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Team',
+        required: true
+    },
     billNumber: {
         type: String,
         required: [true, 'Bill number is required'],
-        unique: true,
         trim: true
     },
     billDate: {

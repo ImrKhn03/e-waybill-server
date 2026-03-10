@@ -347,8 +347,8 @@ const Bills = () => {
                                 onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
                             />
                         </div>
-                        <button type="submit" style={{ ...styles.btn, ...styles.btnPrimary }}>
-                            <FiSearch size={16} /> Search
+                        <button type="submit" style={{ ...styles.btn, ...styles.btnSecondary }}>
+                            <FiSearch size={16} /> Apply Filters
                         </button>
                     </form>
                 </div>

@@ -23,8 +23,9 @@ router.get('/:id/pdf', async (ctx) => {
         const { id } = ctx.params;
         const { copy = 'Original' } = ctx.query; // Support: Original, Duplicate, Triplicate
         const Bill = (await import('../models/Bill.js')).default;
+        const Company = (await import('../models/Company.js')).default;
 
-        const bill = await Bill.findById(id).populate('vendor');
+        const bill = await Bill.findOne({ _id: id, team: ctx.state.team }).populate('vendor');
 
         if (!bill) {
             ctx.status = 404;
@@ -32,12 +33,15 @@ router.get('/:id/pdf', async (ctx) => {
             return;
         }
 
+        // Fetch company details for this team
+        const company = await Company.findOne({ team: ctx.state.team });
+
         // Validate copy type
         const validCopyTypes = ['Original', 'Duplicate', 'Triplicate'];
         const copyType = validCopyTypes.includes(copy) ? copy : 'Original';
 
         console.log('Generating PDF for bill:', bill.billNumber, '- Copy:', copyType);
-        const pdfBuffer = await generateBillPDF(bill, copyType);
+        const pdfBuffer = await generateBillPDF(bill, company, copyType);
         console.log('PDF buffer received, size:', pdfBuffer.length, 'isBuffer:', Buffer.isBuffer(pdfBuffer));
 
         const filename = `${bill.billNumber.replace(/\//g, '-')}-${copyType}.pdf`;
