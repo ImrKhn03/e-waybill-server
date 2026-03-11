@@ -4,6 +4,7 @@ dotenv.config();
 const config = {
   port: process.env.PORT || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
+  appUrl: process.env.APP_URL || 'http://localhost:5173',
 
   mongodb: {
     uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/as-steel-billing'
@@ -11,17 +12,20 @@ const config = {
 
   jwt: {
     secret: process.env.JWT_SECRET || 'default-secret-change-in-production',
-    expiresIn: process.env.JWT_EXPIRES_IN || '1d'
+    expiresIn: process.env.JWT_EXPIRES_IN || '7d'
   },
 
-  company: {
-    name: process.env.COMPANY_NAME || 'A.S. STEEL',
-    address: process.env.COMPANY_ADDRESS || 'Plot No. B-51 K, Kundaim Industrial Estate, Kundaim, Goa - 403115',
-    gstin: process.env.COMPANY_GSTIN || '30AQUPK3576H1ZK',
-    stateCode: process.env.COMPANY_STATE_CODE || '30',
-    phone: process.env.COMPANY_PHONE || '9822344249',
-    pincode: process.env.COMPANY_PINCODE || '403115'
+  brevo: {
+    apiKey: process.env.BREVO_API_KEY || ''
   },
+
+  email: {
+    fromEmail: process.env.FROM_EMAIL || 'noreply@optraze.com',
+    fromName: process.env.FROM_NAME || 'Optraze',
+    supportEmail: process.env.SUPPORT_EMAIL || 'support@optraze.com',
+    approverMailList: process.env.APPROVER_MAIL_LIST
+  },
+
 
   tax: {
     defaultSGST: 9,

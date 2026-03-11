@@ -8,7 +8,6 @@ class EwayBillService {
         this.clientSecret = config.ewayBill.clientSecret;
         this.username = config.ewayBill.username;
         this.password = config.ewayBill.password;
-        this.gstin = config.company.gstin;
 
         // Token cache
         this.authToken = null;
@@ -195,7 +194,7 @@ class EwayBillService {
                 'Content-Type': 'application/json',
                 'client-id': this.clientId,
                 'client-secret': this.clientSecret,
-                'gstin': this.gstin
+                'gstin': company.gstin
             },
             body: JSON.stringify({
                 data: encryptedData
@@ -218,8 +217,12 @@ class EwayBillService {
     /**
      * Generate e-way bill
      */
-    async generateEwayBill(billData) {
+    async generateEwayBill(billData, company) {
         console.log('[EwayBill] Starting e-way bill generation for bill:', billData.billNumber);
+
+        if (!company || !company.gstin) {
+            throw new Error('Company details with GSTIN are required for e-way bill generation');
+        }
 
         // Validate bill data first
         this.validateBillData(billData);
@@ -229,7 +232,7 @@ class EwayBillService {
 
         // Prepare e-way bill data
         console.log('[EwayBill] Preparing bill data');
-        const ewayBillData = this.prepareBillData(billData);
+        const ewayBillData = this.prepareBillData(billData, company);
 
         // Encrypt data with SEK
         const encryptedData = this.encryptData(ewayBillData, sek);
@@ -268,19 +271,19 @@ class EwayBillService {
     /**
      * Prepare bill data for e-way bill API
      */
-    prepareBillData(bill) {
-        const isInterState = bill.vendorDetails.stateCode !== config.company.stateCode;
+    prepareBillData(bill, company) {
+        const isInterState = bill.vendorDetails.stateCode !== company.stateCode;
 
         return {
             // Supplier (Company) details
-            fromGstin: config.company.gstin,
-            fromTrdName: config.company.name,
-            fromAddr1: config.company.address.substring(0, 120),
+            fromGstin: company.gstin,
+            fromTrdName: company.name,
+            fromAddr1: (company.address || '').substring(0, 120),
             fromAddr2: '',
             fromPlace: bill.placeOfSupply || 'Goa',
-            fromPincode: config.company.pincode || '403115',
-            fromStateCode: config.company.stateCode,
-            actFromStateCode: config.company.stateCode,
+            fromPincode: company.pincode || '',
+            fromStateCode: company.stateCode,
+            actFromStateCode: company.stateCode,
 
             // Recipient (Vendor) details
             toGstin: bill.vendorDetails.gstin,
@@ -398,7 +401,7 @@ class EwayBillService {
                 'Content-Type': 'application/json',
                 'client-id': this.clientId,
                 'client-secret': this.clientSecret,
-                'gstin': this.gstin,
+                'gstin': company?.gstin || '',
                 'authtoken': authToken
             },
             body: JSON.stringify({

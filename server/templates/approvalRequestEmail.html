@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#5048e5",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<div class="relative flex h-auto min-screen w-full flex-col overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col items-center">
+<div class="w-full max-w-[600px] bg-white dark:bg-slate-900 shadow-xl rounded-xl my-8 overflow-hidden border border-slate-200 dark:border-slate-800">
+<header class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-8 py-6 bg-white dark:bg-slate-900">
+<div class="flex items-center gap-3">
+<div class="flex items-center justify-center size-8 bg-primary rounded-lg text-white">
+<span class="material-symbols-outlined text-xl">admin_panel_settings</span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold tracking-tight">Optraze Admin</h2>
+</div>
+<div class="flex gap-2">
+<div class="flex items-center justify-center size-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+<span class="material-symbols-outlined text-xl">notifications</span>
+</div>
+</div>
+</header>
+<div class="p-8">
+<div class="mb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-4">
+<span class="material-symbols-outlined text-sm">person_add</span>
+                            New Registration
+                        </div>
+<h1 class="text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mb-3">Account Approval Required</h1>
+<p class="text-slate-600 dark:text-slate-400 text-base leading-relaxed">
+                            A new organization has requested access to the Optraze platform. Please review the registration details below to proceed with the activation.
+                        </p>
+</div>
+<div class="relative rounded-xl overflow-hidden mb-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+<div class="w-full h-32 bg-gradient-to-r from-primary/20 to-primary/5 flex items-center justify-center" data-alt="Abstract geometric pattern with primary brand colors">
+<span class="material-symbols-outlined text-primary text-5xl opacity-40">domain_verification</span>
+</div>
+<div class="p-6 bg-slate-50 dark:bg-slate-800/50">
+<h3 class="text-slate-900 dark:text-slate-100 font-bold mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">info</span>
+                                Application Details
+                            </h3>
+<div class="space-y-4">
+<div class="grid grid-cols-[120px_1fr] items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+<span class="text-sm font-medium text-slate-500 dark:text-slate-400">Company</span>
+<span class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{companyName}}</span>
+</div>
+<div class="grid grid-cols-[120px_1fr] items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+<span class="text-sm font-medium text-slate-500 dark:text-slate-400">Email Address</span>
+<span class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{email}}</span>
+</div>
+<div class="grid grid-cols-[120px_1fr] items-center">
+<span class="text-sm font-medium text-slate-500 dark:text-slate-400">Submitted</span>
+<span class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{date}}</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-4">
+<a href="{{adminUrl}}" class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20 no-underline">
+<span class="material-symbols-outlined">verified_user</span>
+                            Review Application
+                        </a>
+<a href="#" class="w-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors no-underline text-center">
+                            Dismiss Notification
+                        </a>
+</div>
+</div>
+<footer class="bg-slate-50 dark:bg-slate-800/30 px-8 py-6 border-t border-slate-100 dark:border-slate-800 text-center">
+<p class="text-slate-500 dark:text-slate-400 text-xs mb-2">
+                        This is an automated system notification from the Optraze Admin Portal.
+                    </p>
+<div class="flex justify-center gap-4 text-slate-400 dark:text-slate-500 text-[10px] uppercase font-bold tracking-widest">
+<a class="hover:text-primary" href="#">Support Docs</a>
+<span>•</span>
+<a class="hover:text-primary" href="#">Admin Panel</a>
+<span>•</span>
+<a class="hover:text-primary" href="#">Privacy Policy</a>
+</div>
+</footer>
+</div>
+<div class="text-slate-400 dark:text-slate-600 text-sm mt-4 mb-8">
+                © {{year}} Optraze Admin. All rights reserved.
+            </div>
+</div>
+</div>
+</body></html>

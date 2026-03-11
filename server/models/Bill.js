@@ -27,7 +27,7 @@ const billItemSchema = new mongoose.Schema({
     },
     perUnit: {
         type: String,
-        enum: ['Ton', 'Kg', 'Pcs', 'Nos', 'Mtr', 'Ltr'],
+        enum: ['Ton', 'MT', 'Kg', 'KG', 'Pcs', 'PCS', 'Nos', 'NOS', 'Mtr', 'MTR', 'Ltr', 'LTR', 'Box', 'Set', 'Bag', 'Unit'],
         default: 'Kg'
     },
     totalAmount: {
@@ -38,10 +38,14 @@ const billItemSchema = new mongoose.Schema({
 
 // Main Bill Schema
 const billSchema = new mongoose.Schema({
+    team: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Team',
+        required: true
+    },
     billNumber: {
         type: String,
         required: [true, 'Bill number is required'],
-        unique: true,
         trim: true
     },
     billDate: {

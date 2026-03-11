@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Account Approved - Optraze</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "primary": "#5048e5",
+                "background-light": "#f6f6f8",
+                "background-dark": "#121121",
+              },
+              fontFamily: {
+                "display": ["Inter"]
+              },
+              borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+            },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+<div class="relative flex h-auto min-h-screen w-full flex-col bg-background-light dark:bg-background-dark group/design-root overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<!-- Header/Logo Area -->
+<header class="flex items-center justify-between px-10 py-6">
+<div class="flex items-center gap-2">
+<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-white">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white uppercase">Optraze</span>
+</div>
+</header>
+<div class="px-4 md:px-40 flex flex-1 justify-center py-5">
+<div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+<!-- Hero Image Component -->
+<div class="@container">
+<div class="@[480px]:px-4 @[480px]:py-3">
+<div class="w-full bg-center bg-no-repeat bg-cover flex flex-col justify-end overflow-hidden bg-primary/10 @[480px]:rounded-xl min-h-[300px] border border-primary/10 shadow-sm" data-alt="Vibrant abstract gradient representing celebration and success" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCdrgaHUqu4yQtfPhOdVKUrCUJTMXWa2Q58q-WZdr7qiHwJhFUFo9dwQVFNcsU4ZwUwcruqYyM3ZtjbDwMOf2M3yk3QTePYTD8nQOBTmU9aAAx6lsACL8SvKCVbM-12fyPGNh84L94Ey8MLpsqMWSV0d2Vaqpfa1d4kmin3nWy-GurXASmHFBwCdakqc-zKYArFCZkS0s4fLU1ZGZKtmWAJitWJEpiSNtsaEvBOylHveL_WBSiL2Ibi6TH6wCBnBoxowhcMN1SCJxM");'>
+</div>
+</div>
+</div>
+<!-- Content Area -->
+<div class="bg-white dark:bg-slate-900/50 mt-6 rounded-xl p-8 shadow-sm border border-primary/5">
+<div class="flex justify-center mb-6">
+<div class="rounded-full bg-primary/10 p-4">
+<span class="material-symbols-outlined text-primary text-4xl">verified_user</span>
+</div>
+</div>
+<h1 class="text-slate-900 dark:text-white tracking-light text-[32px] font-bold leading-tight px-4 text-center pb-3 pt-2">
+                        Welcome aboard, {{USERNAME}}!
+                    </h1>
+<p class="text-slate-600 dark:text-slate-400 text-lg font-normal leading-relaxed pb-6 pt-1 px-4 text-center max-w-2xl mx-auto">
+                        Great news! Your <span class="text-primary font-semibold">Optraze</span> account has been officially approved. You're all set to experience the next generation of GST billing and financial management.
+                    </p>
+<div class="flex px-4 py-3 justify-center">
+<a href="{{LOGIN_URL}}" class="flex min-w-[200px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-14 px-8 bg-primary text-white text-lg font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 no-underline">
+<span class="truncate">Get Started</span>
+</a>
+</div>
+<!-- Feature highlights -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 px-4 border-t border-slate-100 dark:border-slate-800 pt-10">
+<div class="flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-2">receipt_long</span>
+<span class="font-semibold text-sm">Instant Billing</span>
+</div>
+<div class="flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-2">analytics</span>
+<span class="font-semibold text-sm">GST Analytics</span>
+</div>
+<div class="flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary mb-2">security</span>
+<span class="font-semibold text-sm">Secure Vault</span>
+</div>
+</div>
+</div>
+<!-- Footer Text -->
+<div class="py-10">
+<p class="text-primary/70 dark:text-primary/50 text-sm font-medium leading-normal pb-3 pt-1 px-4 text-center italic">
+                        "Welcome to the future of GST billing."
+                    </p>
+<div class="flex justify-center gap-4 text-slate-400 pt-4">
+<span class="material-symbols-outlined text-xl cursor-pointer hover:text-primary">public</span>
+<span class="material-symbols-outlined text-xl cursor-pointer hover:text-primary">mail</span>
+<span class="material-symbols-outlined text-xl cursor-pointer hover:text-primary">help</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

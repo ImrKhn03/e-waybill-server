@@ -5,7 +5,9 @@ import billRoutes from './bills.js';
 import hsnRoutes from './hsn.js';
 import userRoutes from './users.js';
 import ewayBillRoutes from './ewayBill.js';
-import config from '../config/index.js';
+import adminRoutes from './admin.js';
+import teamRoutes from './team.js';
+import superAdminRoutes from './superAdmin.js';
 
 const router = new Router();
 
@@ -13,16 +15,8 @@ const router = new Router();
 router.get('/api/health', (ctx) => {
     ctx.body = {
         success: true,
-        message: 'A.S. STEEL Billing API is running',
+        message: 'Optraze Billing API is running',
         timestamp: new Date().toISOString()
-    };
-});
-
-// Company info (public)
-router.get('/api/company', (ctx) => {
-    ctx.body = {
-        success: true,
-        data: config.company
     };
 });
 
@@ -33,5 +27,8 @@ router.use(billRoutes.routes());
 router.use(hsnRoutes.routes());
 router.use(userRoutes.routes());
 router.use(ewayBillRoutes.routes());
+router.use(adminRoutes.routes());
+router.use(teamRoutes.routes());
+router.use(superAdminRoutes.routes());
 
 export default router;
