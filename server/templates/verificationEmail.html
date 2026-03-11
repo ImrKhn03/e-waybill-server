@@ -1,99 +1,82 @@
 <!DOCTYPE html>
-
 <html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              colors: {
-                "primary": "#5048e5",
-                "background-light": "#f6f6f8",
-                "background-dark": "#121121",
-              },
-              fontFamily: {
-                "display": ["Inter", "sans-serif"]
-              },
-              borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
-            },
-          },
-        }
-      </script>
+<style>
+  body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+  .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-smoothing: antialiased; }
+</style>
 <title>Verify Your Email | Optraze</title>
 </head>
-<body class="bg-background-light font-display text-slate-900">
-<div class="relative flex h-auto min-h-screen w-full flex-col bg-background-light group/design-root overflow-x-hidden">
-<div class="layout-container flex h-full grow flex-col items-center">
+<body style="background-color:#f6f6f8; font-family:'Inter',sans-serif; color:#0f172a; margin:0; padding:0;">
+<div style="position:relative; display:flex; height:auto; min-height:100vh; width:100%; flex-direction:column; background-color:#f6f6f8; overflow-x:hidden;">
+<div style="display:flex; height:100%; flex-grow:1; flex-direction:column; align-items:center;">
 <!-- Email Header / Logo Area -->
-<div class="w-full max-w-[600px] py-8 px-6 flex justify-start">
-<div class="flex items-center gap-2">
-<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-white text-xl">bolt</span>
+<div style="width:100%; max-width:600px; padding:32px 24px; display:flex; justify-content:flex-start;">
+<div style="display:flex; align-items:center; gap:8px;">
+<div style="width:32px; height:32px; background-color:#5048e5; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+<span class="material-symbols-outlined" style="color:#ffffff; font-size:20px;">bolt</span>
 </div>
-<span class="text-xl font-bold tracking-tight text-slate-900">Optraze</span>
+<span style="font-size:20px; font-weight:700; letter-spacing:-0.025em; color:#0f172a;">Optraze</span>
 </div>
 </div>
 <!-- Main Email Content Container -->
-<div class="layout-content-container flex flex-col max-w-[600px] w-full bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200/50">
+<div style="display:flex; flex-direction:column; max-width:600px; width:100%; background-color:#ffffff; border-radius:12px; box-shadow:0 1px 2px 0 rgba(0,0,0,0.05); overflow:hidden; border:1px solid rgba(226,232,240,0.5);">
 <!-- Hero Image Section -->
-<div class="@container">
-<div class="p-0">
-<div class="w-full bg-center bg-no-repeat bg-cover flex flex-col justify-end min-h-[240px]" data-alt="Abstract indigo and purple gradient geometric pattern" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDIerpZUN-NhytNn0mAUpQCsTFCyqNsljNAjR32-gIAmCB5LhvbZ4HTmFQ8b6tpC5SiUDfy0VYnrc7XGJNzrCx0zb5DU3sg_YKclUYIsQZyUTlZa-PFru-V7CrLD5TTQ7TIlhl5Od_xrNXICCKJJbAsshi9fcmTQFk4q-uB5H6xPlNim0-HHD3inDes2Q4pYAMzUr0IIU8YJ6TiyiIsK1DvSwWRgf4MRatLphUa5LQfMg1rsf_NhleAs4UR0CHE0B5wMVrOzQ13R00");'>
+<div>
+<div style="padding:0;">
+<div style="width:100%; background-position:center; background-repeat:no-repeat; background-size:cover; display:flex; flex-direction:column; justify-content:flex-end; min-height:240px; background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuDIerpZUN-NhytNn0mAUpQCsTFCyqNsljNAjR32-gIAmCB5LhvbZ4HTmFQ8b6tpC5SiUDfy0VYnrc7XGJNzrCx0zb5DU3sg_YKclUYIsQZyUTlZa-PFru-V7CrLD5TTQ7TIlhl5Od_xrNXICCKJJbAsshi9fcmTQFk4q-uB5H6xPlNim0-HHD3inDes2Q4pYAMzUr0IIU8YJ6TiyiIsK1DvSwWRgf4MRatLphUa5LQfMg1rsf_NhleAs4UR0CHE0B5wMVrOzQ13R00');">
 </div>
 </div>
 </div>
 <!-- Text Content -->
-<div class="p-8 md:p-12">
-<div class="flex flex-col gap-4 mb-8">
-<h1 class="text-slate-900 tracking-tight text-3xl font-bold leading-tight">
+<div style="padding:32px 48px;">
+<div style="display:flex; flex-direction:column; gap:16px; margin-bottom:32px;">
+<h1 style="color:#0f172a; letter-spacing:-0.025em; font-size:30px; font-weight:700; line-height:1.25; margin:0;">
                             Verify your email address
                         </h1>
-<p class="text-slate-600 text-lg font-normal leading-relaxed">
+<p style="color:#475569; font-size:18px; font-weight:400; line-height:1.625; margin:0;">
                             Welcome to Optraze! We're excited to have you on board. Before we get started, we just need to confirm your email address.
                         </p>
 </div>
-<div class="flex flex-col gap-6">
-<p class="text-slate-600 text-base font-normal leading-relaxed">
+<div style="display:flex; flex-direction:column; gap:24px;">
+<p style="color:#475569; font-size:16px; font-weight:400; line-height:1.625; margin:0;">
                             To activate your account and access all our features, please click the button below:
                         </p>
-<div class="flex justify-start">
-<a href="{{VERIFY_URL}}" class="flex min-w-[200px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-14 px-8 bg-primary text-white text-base font-bold leading-normal tracking-wide hover:bg-primary/90 transition-colors no-underline">
-<span class="truncate">Verify Email Address</span>
+<div style="display:flex; justify-content:flex-start;">
+<a href="{{VERIFY_URL}}" style="display:inline-flex; min-width:200px; cursor:pointer; align-items:center; justify-content:center; overflow:hidden; border-radius:8px; height:56px; padding:0 32px; background-color:#5048e5; color:#ffffff; font-size:16px; font-weight:700; line-height:normal; letter-spacing:0.025em; text-decoration:none;">
+<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Verify Email Address</span>
 </a>
 </div>
-<div class="pt-6 border-t border-slate-100 mt-4">
-<p class="text-slate-500 text-sm italic">
+<div style="padding-top:24px; border-top:1px solid #f1f5f9; margin-top:16px;">
+<p style="color:#64748b; font-size:14px; font-style:italic; margin:0;">
                                 Button not working? You can also copy and paste this link into your browser:
                                 <br/>
-<a class="text-primary underline break-all mt-1 inline-block" href="{{VERIFY_URL}}">{{VERIFY_URL}}</a>
+<a style="color:#5048e5; text-decoration:underline; word-break:break-all; margin-top:4px; display:inline-block;" href="{{VERIFY_URL}}">{{VERIFY_URL}}</a>
 </p>
 </div>
 </div>
 </div>
 </div>
 <!-- Footer Area -->
-<div class="max-w-[600px] w-full py-10 px-6 text-center">
-<p class="text-slate-400 text-sm font-normal leading-relaxed mb-4">
+<div style="max-width:600px; width:100%; padding:40px 24px; text-align:center;">
+<p style="color:#94a3b8; font-size:14px; font-weight:400; line-height:1.625; margin:0 0 16px 0;">
                     This email was sent to you because you signed up for Optraze.
                 </p>
-<div class="flex justify-center gap-6 mb-6">
-<a class="text-slate-400 hover:text-primary transition-colors" href="#">
-<span class="material-symbols-outlined text-xl">language</span>
+<div style="display:flex; justify-content:center; gap:24px; margin-bottom:24px;">
+<a style="color:#94a3b8; text-decoration:none;" href="#">
+<span class="material-symbols-outlined" style="font-size:20px;">language</span>
 </a>
-<a class="text-slate-400 hover:text-primary transition-colors" href="#">
-<span class="material-symbols-outlined text-xl">mail</span>
+<a style="color:#94a3b8; text-decoration:none;" href="#">
+<span class="material-symbols-outlined" style="font-size:20px;">mail</span>
 </a>
-<a class="text-slate-400 hover:text-primary transition-colors" href="#">
-<span class="material-symbols-outlined text-xl">help</span>
+<a style="color:#94a3b8; text-decoration:none;" href="#">
+<span class="material-symbols-outlined" style="font-size:20px;">help</span>
 </a>
 </div>
-<p class="text-slate-400 text-xs font-medium uppercase tracking-widest">
+<p style="color:#94a3b8; font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:0.1em; margin:0;">
                     © {{YEAR}} Optraze Inc.
                 </p>
 </div>
