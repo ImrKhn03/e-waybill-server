@@ -24,7 +24,8 @@ export const authenticate = async (ctx, next) => {
             return;
         }
 
-        if (!user.isApproved) {
+        // appAdmin users bypass approval check (they have no team)
+        if (!user.isApproved && user.role !== 'appAdmin') {
             ctx.status = 403;
             ctx.body = { success: false, message: 'Account not yet approved.' };
             return;
@@ -74,6 +75,40 @@ export const requireRole = (...allowedRoles) => {
  * Shorthand: only team owners can access
  */
 export const requireTeamOwner = requireRole('teamOwner');
+
+/**
+ * App-level admin guard for SuperAdmin panel.
+ * Checks user.role (platform role), not teamRole.
+ */
+export const requireAppAdmin = async (ctx, next) => {
+    if (!ctx.state.user) {
+        ctx.status = 401;
+        ctx.body = { success: false, message: 'Authentication required.' };
+        return;
+    }
+
+    if (ctx.state.user.role !== 'appAdmin') {
+        ctx.status = 403;
+        ctx.body = { success: false, message: 'Access denied. Super Admin privileges required.' };
+        return;
+    }
+
+    await next();
+};
+
+/**
+ * Blocks appAdmin users from accessing regular app routes.
+ * appAdmin can only access /api/auth/* and /api/super-admin/* endpoints.
+ */
+export const rejectAppAdmin = async (ctx, next) => {
+    if (ctx.state.user && ctx.state.user.role === 'appAdmin') {
+        ctx.status = 403;
+        ctx.body = { success: false, message: 'Super Admin accounts cannot access application features.' };
+        return;
+    }
+
+    await next();
+};
 
 // Legacy alias for backward compatibility
 export const authorize = (...roles) => requireRole(...roles);

@@ -84,6 +84,59 @@ export const sendApprovalRequestEmail = async (user) => {
 };
 
 /**
+ * Send invite email to a new team member (with credentials)
+ */
+export const sendInviteEmail = async (user, password, teamName) => {
+    const htmlContent = loadTemplate('inviteEmail.html', {
+        USERNAME: user.username,
+        EMAIL: user.email,
+        PASSWORD: password,
+        TEAM_NAME: teamName,
+        LOGIN_URL: `${config.appUrl}/login`,
+        YEAR: new Date().getFullYear().toString()
+    });
+
+    try {
+        await brevo.transactionalEmails.sendTransacEmail({
+            subject: `You've been invited to join ${teamName} on Optraze`,
+            sender: sender,
+            to: [{ email: user.email, name: user.username }],
+            htmlContent: htmlContent
+        });
+        console.log(`Invite email sent to ${user.email}`);
+    } catch (error) {
+        console.error('Failed to send invite email:', error?.body || error.message);
+        throw new Error('Failed to send invite email');
+    }
+};
+
+/**
+ * Send password reset email to user
+ */
+export const sendPasswordResetEmail = async (user, token) => {
+    const resetUrl = `${config.appUrl}/reset-password/${token}`;
+
+    const htmlContent = loadTemplate('passwordResetEmail.html', {
+        RESET_URL: resetUrl,
+        USERNAME: user.username,
+        YEAR: new Date().getFullYear().toString()
+    });
+
+    try {
+        await brevo.transactionalEmails.sendTransacEmail({
+            subject: 'Reset your password',
+            sender: sender,
+            to: [{ email: user.email, name: user.username }],
+            htmlContent: htmlContent
+        });
+        console.log(`Password reset email sent to ${user.email}`);
+    } catch (error) {
+        console.error('Failed to send password reset email:', error?.body || error.message);
+        throw new Error('Failed to send password reset email');
+    }
+};
+
+/**
  * Send account approved notification to user
  */
 export const sendAccountApprovedEmail = async (user) => {
@@ -105,3 +158,57 @@ export const sendAccountApprovedEmail = async (user) => {
         console.error('Failed to send account approved email:', error?.body || error.message);
     }
 };
+
+/**
+ * Send signup request approved notification
+ */
+export const sendSignupApprovedEmail = async (signupRequest) => {
+    const htmlContent = loadTemplate('signupApprovedEmail.html', {
+        NAME: signupRequest.name,
+        LOGIN_URL: `${config.appUrl}/login`,
+        YEAR: new Date().getFullYear().toString()
+    });
+
+    try {
+        await brevo.transactionalEmails.sendTransacEmail({
+            subject: 'Your signup request has been approved!',
+            sender: sender,
+            to: [{ email: signupRequest.email, name: signupRequest.name }],
+            htmlContent: htmlContent
+        });
+        console.log(`Signup approved email sent to ${signupRequest.email}`);
+    } catch (error) {
+        console.error('Failed to send signup approved email:', error?.body || error.message);
+        throw new Error('Failed to send signup approved email');
+    }
+};
+
+/**
+ * Send signup request rejected notification
+ */
+export const sendSignupRejectedEmail = async (signupRequest, reason) => {
+    const reasonBlock = reason
+        ? `<div style="background:#FEF2F2;border-left:4px solid #EF4444;padding:16px;border-radius:0 8px 8px 0;margin:0 0 24px;text-align:left;"><p style="font-size:13px;color:#991B1B;font-weight:600;margin:0 0 4px;">Reason:</p><p style="font-size:14px;color:#4a5568;margin:0;">${reason}</p></div>`
+        : '';
+
+    const htmlContent = loadTemplate('signupRejectedEmail.html', {
+        NAME: signupRequest.name,
+        REASON_BLOCK: reasonBlock,
+        SUPPORT_EMAIL: config.email.supportEmail,
+        YEAR: new Date().getFullYear().toString()
+    });
+
+    try {
+        await brevo.transactionalEmails.sendTransacEmail({
+            subject: 'Update on your signup request',
+            sender: sender,
+            to: [{ email: signupRequest.email, name: signupRequest.name }],
+            htmlContent: htmlContent
+        });
+        console.log(`Signup rejected email sent to ${signupRequest.email}`);
+    } catch (error) {
+        console.error('Failed to send signup rejected email:', error?.body || error.message);
+        throw new Error('Failed to send signup rejected email');
+    }
+};
+

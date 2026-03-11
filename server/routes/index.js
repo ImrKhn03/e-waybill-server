@@ -7,6 +7,7 @@ import userRoutes from './users.js';
 import ewayBillRoutes from './ewayBill.js';
 import adminRoutes from './admin.js';
 import teamRoutes from './team.js';
+import superAdminRoutes from './superAdmin.js';
 
 const router = new Router();
 
@@ -28,5 +29,6 @@ router.use(userRoutes.routes());
 router.use(ewayBillRoutes.routes());
 router.use(adminRoutes.routes());
 router.use(teamRoutes.routes());
+router.use(superAdminRoutes.routes());
 
 export default router;

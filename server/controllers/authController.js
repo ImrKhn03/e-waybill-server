@@ -2,7 +2,7 @@ import User from '../models/User.js';
 import Team from '../models/Team.js';
 import AuditLog from '../models/AuditLog.js';
 import crypto from 'crypto';
-import { sendVerificationEmail, sendApprovalRequestEmail } from '../services/emailService.js';
+import { sendVerificationEmail, sendApprovalRequestEmail, sendPasswordResetEmail } from '../services/emailService.js';
 
 export const signup = async (ctx) => {
     const { username, email, password, companyName } = ctx.request.body;
@@ -167,6 +167,7 @@ export const login = async (ctx) => {
                 username: user.username,
                 email: user.email,
                 teamRole: user.teamRole,
+                role: user.role,
                 team: user.team,
                 emailVerified: user.emailVerified,
                 isApproved: user.isApproved
@@ -202,6 +203,7 @@ export const getMe = async (ctx) => {
             username: user.username,
             email: user.email,
             teamRole: user.teamRole,
+            role: user.role,
             team: user.team,
             emailVerified: user.emailVerified,
             isApproved: user.isApproved,
@@ -240,5 +242,84 @@ export const changePassword = async (ctx) => {
     ctx.body = {
         success: true,
         message: 'Password changed successfully'
+    };
+};
+
+export const forgotPassword = async (ctx) => {
+    const { email } = ctx.request.body;
+
+    if (!email) {
+        ctx.status = 400;
+        ctx.body = { success: false, message: 'Email is required.' };
+        return;
+    }
+
+    // Generic response to avoid revealing whether an email exists
+    const genericResponse = () => {
+        ctx.body = {
+            success: true,
+            message: 'If an account with that email exists, a password reset link has been sent.'
+        };
+    };
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) return genericResponse();
+
+    // Generate and save reset token
+    const resetToken = user.generatePasswordResetToken();
+    await user.save({ validateBeforeSave: false });
+
+    // Send reset email — roll back token if email fails
+    try {
+        await sendPasswordResetEmail(user, resetToken);
+    } catch (err) {
+        user.passwordResetToken = undefined;
+        user.passwordResetExpires = undefined;
+        await user.save({ validateBeforeSave: false });
+        ctx.status = 500;
+        ctx.body = { success: false, message: 'Failed to send reset email. Please try again later.' };
+        return;
+    }
+
+    genericResponse();
+};
+
+export const resetPassword = async (ctx) => {
+    const { token } = ctx.params;
+    const { newPassword } = ctx.request.body;
+
+    if (!newPassword) {
+        ctx.status = 400;
+        ctx.body = { success: false, message: 'New password is required.' };
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        ctx.status = 400;
+        ctx.body = { success: false, message: 'Password must be at least 6 characters.' };
+        return;
+    }
+
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+    const user = await User.findOne({
+        passwordResetToken: hashedToken,
+        passwordResetExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+        ctx.status = 400;
+        ctx.body = { success: false, message: 'Invalid or expired reset token.' };
+        return;
+    }
+
+    user.password = newPassword;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    await user.save();
+
+    ctx.body = {
+        success: true,
+        message: 'Password reset successful. You can now log in with your new password.'
     };
 };

@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import Bill from '../models/Bill.js';
 import Vendor from '../models/Vendor.js';
 import Company from '../models/Company.js';
@@ -112,11 +111,18 @@ export const createBill = async (ctx) => {
     const billData = ctx.request.body;
     const userId = ctx.state.user._id;
 
-    // Generate bill number if not provided
+    const isDraft = billData.status === 'draft';
+
+    // Drafts get a placeholder; issued bills get a real sequential number
     if (!billData.billNumber) {
-        const billNumberResult = await generateBillNumber(new Date(billData.billDate || Date.now()));
-        billData.billNumber = billNumberResult.billNumber;
-        billData.financialYear = billNumberResult.financialYear;
+        if (isDraft) {
+            billData.billNumber = `DRAFT-${Date.now()}`;
+            billData.financialYear = getFinancialYear(new Date(billData.billDate || Date.now()));
+        } else {
+            const billNumberResult = await generateBillNumber(new Date(billData.billDate || Date.now()));
+            billData.billNumber = billNumberResult.billNumber;
+            billData.financialYear = billNumberResult.financialYear;
+        }
     } else {
         billData.financialYear = getFinancialYear(new Date(billData.billDate || Date.now()));
     }
@@ -136,7 +142,7 @@ export const createBill = async (ctx) => {
         }
     }
 
-    // Calculate totals
+    // Calculate totals — also map hsnCode → hsnSacCode and unit → perUnit
     let subtotal = 0;
     if (billData.items && billData.items.length > 0) {
         billData.items = billData.items.map((item, index) => {
@@ -145,10 +151,13 @@ export const createBill = async (ctx) => {
             return {
                 ...item,
                 sno: index + 1,
-                totalAmount
+                totalAmount,
+                hsnSacCode: item.hsnSacCode || item.hsnCode,    // accept both field names
+                perUnit: item.perUnit || item.unit               // accept both field names
             };
         });
     }
+
 
     billData.subtotal = subtotal;
     billData.team = ctx.state.team;
@@ -163,12 +172,12 @@ export const createBill = async (ctx) => {
         billData.sgstAmount = 0;
         billData.cgstPercent = 0;
         billData.cgstAmount = 0;
-        billData.igstPercent = billData.igstPercent || config.tax.defaultIGST;
+        billData.igstPercent = billData.igstPercent || 0;
         billData.igstAmount = (subtotal * billData.igstPercent) / 100;
     } else {
-        billData.sgstPercent = billData.sgstPercent || config.tax.defaultSGST;
+        billData.sgstPercent = billData.sgstPercent || 0;
         billData.sgstAmount = (subtotal * billData.sgstPercent) / 100;
-        billData.cgstPercent = billData.cgstPercent || config.tax.defaultCGST;
+        billData.cgstPercent = billData.cgstPercent || 0;
         billData.cgstAmount = (subtotal * billData.cgstPercent) / 100;
         billData.igstPercent = 0;
         billData.igstAmount = 0;
@@ -192,74 +201,58 @@ export const createBill = async (ctx) => {
 
     billData.createdBy = userId;
 
-    // Start MongoDB transaction
-    const session = await mongoose.startSession();
-    session.startTransaction();
+    // Create bill
+    const bill = await Bill.create(billData);
 
-    try {
-        // Create bill within transaction
-        const bill = await Bill.create([billData], { session });
+    // Generate e-way bill if enabled and amount exceeds threshold
+    if (config.ewayBill.enabled &&
+        config.ewayBill.autoGenerate &&
+        bill.grandTotal >= config.ewayBill.minAmount) {
+        try {
+            const ewayBillResult = await ewayBillService.generateEwayBill(bill, company);
 
-        // Generate e-way bill if enabled and amount exceeds threshold
-        if (config.ewayBill.enabled &&
-            config.ewayBill.autoGenerate &&
-            bill[0].grandTotal >= config.ewayBill.minAmount) {
-            try {
-                const ewayBillResult = await ewayBillService.generateEwayBill(bill[0], company);
+            bill.ewayBillNo = ewayBillResult.ewayBillNo;
+            bill.ewayBillDate = new Date(ewayBillResult.ewayBillDate);
+            bill.ewayBillValidUpto = new Date(ewayBillResult.validUpto);
+            bill.ewayBillStatus = 'generated';
 
-                bill[0].ewayBillNo = ewayBillResult.ewayBillNo;
-                bill[0].ewayBillDate = new Date(ewayBillResult.ewayBillDate);
-                bill[0].ewayBillValidUpto = new Date(ewayBillResult.validUpto);
-                bill[0].ewayBillStatus = 'generated';
-
-                await bill[0].save({ session });
-            } catch (error) {
-                console.error('E-way bill generation failed:', error);
-                const sanitizedError = sanitizeErrorForClient(error);
-                bill[0].ewayBillStatus = 'failed';
-                bill[0].ewayBillError = sanitizedError;
-                await bill[0].save({ session });
-            }
+            await bill.save();
+        } catch (error) {
+            console.error('E-way bill generation failed:', error);
+            const sanitizedError = sanitizeErrorForClient(error);
+            bill.ewayBillStatus = 'failed';
+            bill.ewayBillError = sanitizedError;
+            await bill.save();
         }
-
-        // Create audit log within transaction
-        await AuditLog.create([{
-            userId,
-            action: 'CREATE',
-            entityType: 'Bill',
-            entityId: bill[0]._id,
-            description: `Created bill: ${bill[0].billNumber}`,
-            newValue: {
-                billNumber: bill[0].billNumber,
-                grandTotal: bill[0].grandTotal,
-                ewayBillNo: bill[0].ewayBillNo,
-                ewayBillStatus: bill[0].ewayBillStatus
-            }
-        }], { session });
-
-        // Commit transaction
-        await session.commitTransaction();
-
-        ctx.status = 201;
-        ctx.body = {
-            success: true,
-            message: 'Bill created successfully',
-            data: bill[0],
-            ewayBill: bill[0].ewayBillNo ? {
-                number: bill[0].ewayBillNo,
-                date: bill[0].ewayBillDate,
-                validUpto: bill[0].ewayBillValidUpto,
-                status: bill[0].ewayBillStatus
-            } : null
-        };
-    } catch (error) {
-        // Rollback transaction on error
-        await session.abortTransaction();
-        throw error;
-    } finally {
-        // Always end session
-        session.endSession();
     }
+
+    // Audit log
+    await AuditLog.create({
+        userId,
+        action: 'CREATE',
+        entityType: 'Bill',
+        entityId: bill._id,
+        description: `Created bill: ${bill.billNumber}`,
+        newValue: {
+            billNumber: bill.billNumber,
+            grandTotal: bill.grandTotal,
+            ewayBillNo: bill.ewayBillNo,
+            ewayBillStatus: bill.ewayBillStatus
+        }
+    });
+
+    ctx.status = 201;
+    ctx.body = {
+        success: true,
+        message: 'Bill created successfully',
+        data: bill,
+        ewayBill: bill.ewayBillNo ? {
+            number: bill.ewayBillNo,
+            date: bill.ewayBillDate,
+            validUpto: bill.ewayBillValidUpto,
+            status: bill.ewayBillStatus
+        } : null
+    };
 };
 
 // Update bill
@@ -288,7 +281,7 @@ export const updateBill = async (ctx) => {
         status: bill.status
     };
 
-    // Recalculate if items changed
+    // Recalculate if items changed — also map hsnCode → hsnSacCode and unit → perUnit
     if (updateData.items) {
         let subtotal = 0;
         updateData.items = updateData.items.map((item, index) => {
@@ -297,7 +290,9 @@ export const updateBill = async (ctx) => {
             return {
                 ...item,
                 sno: index + 1,
-                totalAmount
+                totalAmount,
+                hsnSacCode: item.hsnSacCode || item.hsnCode,
+                perUnit: item.perUnit || item.unit
             };
         });
         updateData.subtotal = subtotal;
@@ -312,12 +307,12 @@ export const updateBill = async (ctx) => {
             updateData.sgstAmount = 0;
             updateData.cgstPercent = 0;
             updateData.cgstAmount = 0;
-            updateData.igstPercent = updateData.igstPercent || bill.igstPercent || config.tax.defaultIGST;
+            updateData.igstPercent = updateData.igstPercent || bill.igstPercent || 0;
             updateData.igstAmount = (subtotal * updateData.igstPercent) / 100;
         } else {
-            updateData.sgstPercent = updateData.sgstPercent || bill.sgstPercent || config.tax.defaultSGST;
+            updateData.sgstPercent = updateData.sgstPercent || bill.sgstPercent || 0;
             updateData.sgstAmount = (subtotal * updateData.sgstPercent) / 100;
-            updateData.cgstPercent = updateData.cgstPercent || bill.cgstPercent || config.tax.defaultCGST;
+            updateData.cgstPercent = updateData.cgstPercent || bill.cgstPercent || 0;
             updateData.cgstAmount = (subtotal * updateData.cgstPercent) / 100;
             updateData.igstPercent = 0;
             updateData.igstAmount = 0;
@@ -327,6 +322,13 @@ export const updateBill = async (ctx) => {
         updateData.grandTotal = subtotal + totalTax + (updateData.freight || bill.freight || 0);
         updateData.amountInWords = numberToWords(updateData.grandTotal);
         updateData.taxInWords = numberToWords(totalTax);
+    }
+
+    // Promote draft → issued: assign a real sequential bill number
+    if (bill.status === 'draft' && updateData.status === 'issued') {
+        const billNumberResult = await generateBillNumber(bill.billDate);
+        updateData.billNumber = billNumberResult.billNumber;
+        updateData.financialYear = billNumberResult.financialYear;
     }
 
     Object.assign(bill, updateData);

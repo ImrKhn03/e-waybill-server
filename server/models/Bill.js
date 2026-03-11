@@ -27,7 +27,7 @@ const billItemSchema = new mongoose.Schema({
     },
     perUnit: {
         type: String,
-        enum: ['Ton', 'Kg', 'Pcs', 'Nos', 'Mtr', 'Ltr'],
+        enum: ['Ton', 'MT', 'Kg', 'KG', 'Pcs', 'PCS', 'Nos', 'NOS', 'Mtr', 'MTR', 'Ltr', 'LTR', 'Box', 'Set', 'Bag', 'Unit'],
         default: 'Kg'
     },
     totalAmount: {

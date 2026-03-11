@@ -35,6 +35,11 @@ const userSchema = new mongoose.Schema({
         enum: ['teamOwner', 'member'],
         default: 'member'
     },
+    role: {
+        type: String,
+        enum: ['user', 'appAdmin'],
+        default: 'user'
+    },
     emailVerified: {
         type: Boolean,
         default: false
@@ -47,6 +52,12 @@ const userSchema = new mongoose.Schema({
         type: String
     },
     emailVerificationExpires: {
+        type: Date
+    },
+    passwordResetToken: {
+        type: String
+    },
+    passwordResetExpires: {
         type: Date
     },
     isActive: {
@@ -82,6 +93,7 @@ userSchema.methods.generateToken = function () {
             id: this._id,
             username: this.username,
             teamRole: this.teamRole,
+            role: this.role,
             team: this.team
         },
         config.jwt.secret,
@@ -94,6 +106,14 @@ userSchema.methods.generateVerificationToken = function () {
     const token = crypto.randomBytes(32).toString('hex');
     this.emailVerificationToken = crypto.createHash('sha256').update(token).digest('hex');
     this.emailVerificationExpires = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
+    return token;
+};
+
+// Generate password reset token (expires in 1 hour)
+userSchema.methods.generatePasswordResetToken = function () {
+    const token = crypto.randomBytes(32).toString('hex');
+    this.passwordResetToken = crypto.createHash('sha256').update(token).digest('hex');
+    this.passwordResetExpires = Date.now() + 60 * 60 * 1000; // 1 hour
     return token;
 };
 

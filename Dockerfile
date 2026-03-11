@@ -1,21 +1,3 @@
-# Build stage - build frontend
-FROM node:20-alpine AS builder
-
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-COPY client/package*.json ./client/
-
-# Install all dependencies (including dev for build)
-RUN npm install
-RUN cd client && npm install
-
-# Copy source and build
-COPY . .
-RUN cd client && npm run build
-
-# Production stage - minimal runtime
 FROM node:20-alpine
 
 # Install Chromium for PDF generation
@@ -36,9 +18,6 @@ WORKDIR /app
 # Copy package files and install production dependencies only
 COPY package*.json ./
 RUN npm install --omit=dev
-
-# Copy built frontend from builder stage
-COPY --from=builder /app/client/dist ./client/dist
 
 # Copy server code
 COPY server ./server

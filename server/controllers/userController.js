@@ -1,5 +1,7 @@
 import User from '../models/User.js';
+import Team from '../models/Team.js';
 import AuditLog from '../models/AuditLog.js';
+import { sendInviteEmail } from '../services/emailService.js';
 
 // Get all users in the team (teamOwner only)
 export const getUsers = async (ctx) => {
@@ -172,3 +174,58 @@ export const deleteUser = async (ctx) => {
         message: 'User deleted successfully'
     };
 };
+
+// Resend invite email with a new temporary password (teamOwner only)
+export const resendInvite = async (ctx) => {
+    const { id } = ctx.params;
+    const ownerId = ctx.state.user._id;
+
+    // Prevent resending to self
+    if (id === ownerId.toString()) {
+        ctx.status = 400;
+        ctx.body = { success: false, message: 'Cannot resend invite to yourself.' };
+        return;
+    }
+
+    const user = await User.findOne({ _id: id, team: ctx.state.team });
+
+    if (!user) {
+        ctx.status = 404;
+        ctx.body = { success: false, message: 'User not found.' };
+        return;
+    }
+
+    // Fetch team name for the email
+    const team = await Team.findById(ctx.state.team);
+    const teamName = team?.name || 'your team';
+
+    // Generate a new temporary password (original is hashed and unrecoverable)
+    const crypto = (await import('crypto')).default;
+    const tempPassword = crypto.randomBytes(6).toString('hex'); // 12-char hex
+
+    user.password = tempPassword;
+    await user.save();
+
+    try {
+        await sendInviteEmail(user, tempPassword, teamName);
+    } catch (err) {
+        ctx.status = 500;
+        ctx.body = { success: false, message: 'Failed to send invite email. Please try again.' };
+        return;
+    }
+
+    // Audit log
+    await AuditLog.create({
+        userId: ownerId,
+        action: 'UPDATE',
+        entityType: 'User',
+        entityId: user._id,
+        description: `Resent invite to: ${user.username}`
+    });
+
+    ctx.body = {
+        success: true,
+        message: `Invite resent to ${user.email} with a new temporary password.`
+    };
+};
+
