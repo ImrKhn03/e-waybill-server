@@ -1,50 +1,51 @@
-# A.S. STEEL - GST Billing Application
+# e-wayBill Server
 
-A full-featured GST billing web application for A.S. STEEL built with Node.js, Koa.js, MongoDB, and React.
+Backend API server for the e-wayBill GST billing application, built with Node.js, Koa.js, and MongoDB.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
+- Node.js 20+
 - MongoDB (running locally or remote)
-- npm or yarn
 
 ### Installation
 
-1. **Install server dependencies:**
+1. **Install dependencies:**
 ```bash
 npm install
 ```
 
-2. **Install client dependencies:**
+2. **Configure environment:**
 ```bash
-cd client && npm install && cd ..
-```
-
-3. **Configure environment:**
-```bash
-# Copy example env and modify as needed
 cp .env.example .env
+# Edit .env with your values
 ```
 
+3. **Seed the database:**
+```bash
 npm run seed
+```
+
+4. **Start the server:**
+```bash
+npm run dev
+```
+
+## 📁 Project Structure
 
 ```
-AS STEEL/
-├── server/                 # Backend (Koa.js)
+e-wayBill-server/
+├── server/
 │   ├── config/             # Configuration files
 │   ├── controllers/        # Route handlers
 │   ├── middleware/         # Custom middleware
 │   ├── models/             # Mongoose models
 │   ├── routes/             # API routes
 │   ├── services/           # Business logic
+│   ├── templates/          # Email HTML templates
 │   └── index.js            # Entry point
-├── client/                 # Frontend (React + Vite)
-│   └── src/
-│       ├── api/            # API client
-│       ├── components/     # React components
-│       └── pages/          # Page components
 ├── scripts/                # Utility scripts
+├── Dockerfile
 └── package.json
 ```
 
@@ -98,7 +99,60 @@ AS STEEL/
 | Light Purple | #E8D5F0 |
 | Background | #F9FAFB |
 
-## 📝 License
+## � Docker Deployment
+
+### Build & Push to Docker Hub
+
+```bash
+# Build the image
+docker build -t imrkhn/e-waybill-server:latest .
+
+# (Optional) Tag with a version
+docker build -t imrkhn/e-waybill-server:1.0.0 -t imrkhn/e-waybill-server:latest .
+
+# Login and push
+docker login
+docker push imrkhn/e-waybill-server:latest
+docker push imrkhn/e-waybill-server:1.0.0
+```
+
+### Run on the Server
+
+**Using `--env-file`:**
+```bash
+docker run --env-file .env -p 5000:5000 imrkhn/e-waybill-server:latest
+```
+
+Point to any path on the host:
+```bash
+docker run --env-file /etc/myapp/.env -p 5000:5000 imrkhn/e-waybill-server:latest
+```
+
+**Using Docker Compose (recommended):**
+
+Create a `docker-compose.yml` on the server:
+```yaml
+services:
+  server:
+    image: imrkhn/e-waybill-server:latest
+    env_file:
+      - .env
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+```
+
+Then keep `.env` next to `docker-compose.yml` and run:
+```bash
+docker compose up -d
+```
+
+To update to a new image:
+```bash
+docker compose pull
+docker compose up -d
+```
+
+## �📝 License
 
 ISC License
-# e-wayBill

@@ -9,8 +9,7 @@ RUN apk add --no-cache \
     ca-certificates \
     ttf-freefont
 
-# Set Puppeteer to use system Chromium
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+# Point Puppeteer to system Chromium
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
 WORKDIR /app
